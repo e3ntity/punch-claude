@@ -2,19 +2,17 @@ var G={
   pp:0,ds:0,totalPPEarned:0,totalPPAllTime:0,
   health:100,maxHealth:100,combo:0,maxCombo:0,lastPunchTime:0,
   isHit:false,isDodging:false,isKO:false,
-  currentWeapon:'fist',currentSkin:'classic',
+  currentWeapon:'fist',
   totalHits:0,totalKOs:0,totalKOsAllTime:0,prestigeCount:0,
   round:1,nosebleedLevel:0,
   zoneHits:{face:0,gut:0,nuts:0,leg:0},
   fastestKO:Infinity,roundStartTime:0,weaponsUsed:new Set(),critCount:0,
 
   claudeLevels:CLAUDE_LEVELS,
-  skinDefs:SKIN_DEFS,
   weaponDefs:WEAPON_DEFS,
   zoneDefs:ZONE_DEFS,
   badges:BADGE_DEFS,
   speeches:SPEECHES,
-  unlockedSkins:new Set(['classic']),
   unlockedWeapons:new Set(['fist']),
   earnedBadges:new Set(),
 
@@ -59,7 +57,7 @@ var G={
   _initUpgrades:function(){
     for(var k in UPGRADE_DEFS){
       var d=UPGRADE_DEFS[k];
-      this.upgrades[k]={level:0,maxLevel:d.maxLevel,baseCost:d.baseCost,costMult:d.costMult,desc:d.desc,effect:d.effect,effectStr:d.effectStr};
+      this.upgrades[k]={level:0,maxLevel:d.maxLevel,baseCost:d.baseCost,costMult:d.costMult,desc:d.desc,effect:d.effect,effectStr:d.effectStr,prestige1:d.prestige1||false};
     }
     for(var k in TALENT_TREE_DEFS){
       this.talents[k]={level:0};
@@ -67,6 +65,7 @@ var G={
   },
 
   getClaudeLevel:function(){var lv=this.claudeLevels[0];for(var i=0;i<this.claudeLevels.length;i++){var l=this.claudeLevels[i];if(this.prestigeCount>=l.minP)lv=l;}return lv;},
+  getClaudeLevelIndex:function(){var idx=0;for(var i=0;i<this.claudeLevels.length;i++){if(this.prestigeCount>=this.claudeLevels[i].minP)idx=i;}return idx;},
   getNextClaudeLevel:function(){for(var i=0;i<this.claudeLevels.length;i++){var l=this.claudeLevels[i];if(this.prestigeCount<l.minP)return l;}return null;},
 
   getCost:function(u){return Math.floor(u.baseCost*Math.pow(u.costMult,u.level));},
@@ -82,12 +81,12 @@ var G={
     return base*(mm!==undefined?mm:1);
   },
   getCritChance:function(){
-    var base=this.upgrades.critStrike.level*4;
+    var base=this.upgrades.critStrike.level*2;
     var talent=this.getTalentEffect('precision')||0;
     var relic=this.hasEquippedRelic('luckyCoin')?8:0;
     return Math.min(30,base+talent+relic);
   },
-  getCritDmg:function(){return 2+this.upgrades.critStrike.level*.4;},
+  getCritDmg:function(){return 2+this.upgrades.critStrike.level*.8;},
   getAutoRate:function(){
     var base=this.upgrades.autoPuncher.effect(this.upgrades.autoPuncher.level);
     if(this.hasEquippedRelic('overclockedCPU'))base*=1.4;
@@ -338,7 +337,7 @@ var G={
   init:function(){
     this._initUpgrades();
     this.loadGame();
-    this.applySkin(this.currentSkin);
+    this.applyLevelSkin();
     this.buildWeaponBar();this.buildShop();this.buildPrestige();this.buildBadges();this.updateStats();this.updateHUD();
     this.startAutoLoop();this.initBloodCanvas();this.setupEvents();
     this.setMaxHealth();this.health=this.maxHealth;
@@ -428,8 +427,8 @@ var G={
     tray.innerHTML=pills.join('');
   },
 
-  applySkin:function(key){
-    var s=this.skinDefs[key];if(!s)return;this.currentSkin=key;
+  applyLevelSkin:function(){
+    var s=LEVEL_SKINS[this.getClaudeLevelIndex()];if(!s)return;
     var b=DOM.claudeBody;
     b.style.setProperty('--c-skin',s.skin);b.style.setProperty('--c-skin-d',darken(s.skin,25));b.style.setProperty('--c-skin-b',darken(s.skin,50));
     b.style.setProperty('--c-shirt',s.shirt);b.style.setProperty('--c-shirt-d',darken(s.shirt,20));b.style.setProperty('--c-shirt-b',darken(s.shirt,45));
@@ -682,6 +681,7 @@ var G={
     if(this.playerCombatUnlocked())this.resetPlayerHP();
     this.spawnMiniClaudes();
     this.buildWeaponBar();this.buildShop();this.buildPrestige();this.buildBadges();this.updateHUD();this.updateStats();
+    this.applyLevelSkin();
     setCursor(this.weaponDefs[this.currentWeapon].emoji);
     showToast('PRESTIGE! +'+shards+' \u{1F48E} \u2014 Claude is now '+this.getClaudeLevel().title+'!');
     showSpeech("Oh no... I leveled up but at what cost...");
@@ -730,7 +730,7 @@ var G={
     this.buildPrestige();this.updateHUD();
   },
   buyWeapon:function(k){if(this.unlockedWeapons.has(k))return;var w=this.weaponDefs[k];if(this.ds<w.cost)return;this.ds-=w.cost;this.unlockedWeapons.add(k);this.buildWeaponBar();this.buildPrestige();this.updateHUD();showToast('Unlocked '+w.emoji+' '+k.toUpperCase()+'!');},
-  buySkin:function(k){if(this.unlockedSkins.has(k)){this.applySkin(k);this.buildPrestige();return;}var s=this.skinDefs[k];if(this.ds<s.cost)return;this.ds-=s.cost;this.unlockedSkins.add(k);this.applySkin(k);this.buildPrestige();this.updateHUD();showToast('Unlocked '+s.emoji+' '+s.name+' skin!');},
+
 
   buyAscension:function(k){
     var d=ASCENSION_DEFS[k];if(!d)return;
@@ -773,6 +773,7 @@ var G={
     this.miniClaudes=[];this.renderMiniClaudes();
     this.updatePlayerHPBar();
     this.buildWeaponBar();this.buildShop();this.buildPrestige();this.buildBadges();this.updateHUD();this.updateStats();
+    this.applyLevelSkin();
     setCursor(this.weaponDefs[this.currentWeapon].emoji);
     this.roundStartTime=Date.now();
     showToast('ASCENSION! +1 Ascension Point \u2014 A new beginning...');
@@ -823,7 +824,6 @@ var G={
     $('page-prestige').addEventListener('click',function(e){
       var t=e.target.closest('[data-talent]');if(t){self.buyTalent(t.dataset.talent);return;}
       var w=e.target.closest('[data-buy-weapon]');if(w){self.buyWeapon(w.dataset.buyWeapon);return;}
-      var s=e.target.closest('[data-buy-skin]');if(s){self.buySkin(s.dataset.buySkin);return;}
       var a=e.target.closest('[data-buy-ascension]');if(a){self.buyAscension(a.dataset.buyAscension);return;}
       var ch=e.target.closest('[data-challenge]');if(ch){
         var ck=ch.dataset.challenge;
@@ -863,8 +863,8 @@ var G={
 
   saveGame:function(){
     if(this._resetting)return;
-    var d={version:4.1,pp:this.pp,ds:this.ds,round:this.round,prestigeCount:this.prestigeCount,totalPPEarned:this.totalPPEarned,totalPPAllTime:this.totalPPAllTime,totalHits:this.totalHits,totalKOs:this.totalKOs,totalKOsAllTime:this.totalKOsAllTime,maxCombo:this.maxCombo,critCount:this.critCount,fastestKO:this.fastestKO,zoneHits:this.zoneHits,currentWeapon:this.currentWeapon,currentSkin:this.currentSkin,
-      earnedBadges:Array.from(this.earnedBadges),unlockedWeapons:Array.from(this.unlockedWeapons),unlockedSkins:Array.from(this.unlockedSkins),
+    var d={version:4.1,pp:this.pp,ds:this.ds,round:this.round,prestigeCount:this.prestigeCount,totalPPEarned:this.totalPPEarned,totalPPAllTime:this.totalPPAllTime,totalHits:this.totalHits,totalKOs:this.totalKOs,totalKOsAllTime:this.totalKOsAllTime,maxCombo:this.maxCombo,critCount:this.critCount,fastestKO:this.fastestKO,zoneHits:this.zoneHits,currentWeapon:this.currentWeapon,
+      earnedBadges:Array.from(this.earnedBadges),unlockedWeapons:Array.from(this.unlockedWeapons),
       upgrades:{},talents:{},
       activeMutation:this.activeMutation,
       relicInventory:Array.from(this.relicInventory),equippedRelics:this.equippedRelics.slice(),
@@ -911,10 +911,9 @@ var G={
     this.maxCombo=d.maxCombo||0;this.critCount=d.critCount||0;
     this.fastestKO=d.fastestKO===undefined||d.fastestKO===null?Infinity:d.fastestKO;
     this.zoneHits=d.zoneHits||{face:0,gut:0,nuts:0,leg:0};
-    this.currentWeapon=d.currentWeapon||'fist';this.currentSkin=d.currentSkin||'classic';
+    this.currentWeapon=d.currentWeapon||'fist';
     this.earnedBadges=new Set(d.earnedBadges||[]);
     this.unlockedWeapons=new Set(d.unlockedWeapons||['fist']);
-    this.unlockedSkins=new Set(d.unlockedSkins||['classic']);
     if(d.upgrades)for(var k in d.upgrades)if(this.upgrades[k])this.upgrades[k].level=Math.min(d.upgrades[k],this.upgrades[k].maxLevel);
     if(d.talents)for(var k in d.talents)if(this.talents[k])this.talents[k].level=d.talents[k];
     this.activeMutation=d.activeMutation||null;

@@ -11,14 +11,18 @@ var CLAUDE_LEVELS=[
   {title:'AGI',minP:50,healthM:30,dodgeB:.1},
 ];
 
-var SKIN_DEFS={
-  classic:{name:'Classic',emoji:'👕',cost:0,logo:'CLAUDE',skin:'#ffe0c2',hair:'#5a3a1a',shirt:'#e8855e',pants:'#3a5a8c',pupil:'#6a4c93',acc:null},
-  corporate:{name:'Corporate',emoji:'👔',cost:3,logo:'CEO',skin:'#ffe0c2',hair:'#1a1a2a',shirt:'#2c3e6b',pants:'#2a2a2a',pupil:'#6a4c93',acc:'tie'},
-  wizard:{name:'Wizard',emoji:'🧙',cost:8,logo:'MAGE',skin:'#ffe0c2',hair:'#d0d0d0',shirt:'#6a2c91',pants:'#4a2071',pupil:'#9944ff',acc:'hat'},
-  robot:{name:'Robot',emoji:'🤖',cost:15,logo:'v2.0',skin:'#c0c8d0',hair:null,shirt:'#808890',pants:'#505860',pupil:'#00aaff',acc:'antenna'},
-  zombie:{name:'Zombie',emoji:'🧟',cost:20,logo:'BRAINS',skin:'#8fbc8f',hair:'#3a4a2a',shirt:'#8b7355',pants:'#5a4a3a',pupil:'#ff4444',acc:null},
-  golden:{name:'Golden',emoji:'👑',cost:30,logo:'KING',skin:'#ffd700',hair:'#daa520',shirt:'#ffc800',pants:'#b8860b',pupil:'#8b4513',acc:'crown'},
-};
+var LEVEL_SKINS=[
+  {name:'Intern',logo:'CLAUDE',skin:'#ffe0c2',hair:'#7a4a2a',shirt:'#e8855e',pants:'#a08050',pupil:'#5a3a1a',acc:null},
+  {name:'Junior Dev',logo:'CLAUDE',skin:'#ffe0c2',hair:'#2a2a3a',shirt:'#666666',pants:'#2a3050',pupil:'#4a6a8a',acc:null},
+  {name:'Developer',logo:'CLAUDE',skin:'#ffe0c2',hair:'#3a2a1a',shirt:'#2d8050',pants:'#333340',pupil:'#2a7a3a',acc:null},
+  {name:'Senior Dev',logo:'CLAUDE',skin:'#f5d0a8',hair:'#1a1a2a',shirt:'#1e2d4a',pants:'#1a1a28',pupil:'#4466aa',acc:null},
+  {name:'Staff Eng',logo:'CLAUDE',skin:'#ffe0c2',hair:'#c0c0d0',shirt:'#6a2c91',pants:'#4a2071',pupil:'#9944ff',acc:'hat'},
+  {name:'Principal',logo:'CLAUDE',skin:'#f0d5b5',hair:'#999aaa',shirt:'#1a2a5a',pants:'#222222',pupil:'#6a4c93',acc:'tie'},
+  {name:'VP of Vibes',logo:'CLAUDE',skin:'#f0d0b0',hair:'#ff3090',shirt:'#ff6a00',pants:'#7a22cc',pupil:'#ff00ff',acc:null},
+  {name:'CTO',logo:'CLAUDE',skin:'#c0c8d0',hair:null,shirt:'#606870',pants:'#404850',pupil:'#00aaff',acc:'antenna'},
+  {name:'CEO',logo:'CLAUDE',skin:'#ffd700',hair:'#daa520',shirt:'#ffc800',pants:'#b8860b',pupil:'#8b4513',acc:'crown'},
+  {name:'AGI',logo:'CLAUDE',skin:'#e0f0ff',hair:'#a0d0ff',shirt:'#c8e0ff',pants:'#90b8e0',pupil:'#4080ff',acc:'crown'},
+];
 
 var WEAPON_DEFS={
   fist:{dmg:1,emoji:'👊',impacts:['💥','🤜','⚡'],words:['POW!','BAM!','WHAM!'],flash:'red',shake:'screenshake',blood:3,cost:0},
@@ -34,7 +38,7 @@ var UPGRADE_DEFS={
   comboMaster:{maxLevel:15,baseCost:60,costMult:1.32,desc:'Combo window & bonus',icon:'\u{1F525}',
     effect:function(l){return 1+l*.15;},effectStr:function(l){return((1200+l*200)/1000).toFixed(1)+'s / '+(1+l*.15).toFixed(2)+'x';}},
   critStrike:{maxLevel:15,baseCost:200,costMult:1.50,desc:'Crit chance & damage',icon:'\u26A1',
-    effect:function(l){return l*4;},effectStr:function(l){return l*4+'% / '+(2+l*.4).toFixed(1)+'x';}},
+    effect:function(l){return l*2;},effectStr:function(l){return l*2+'% / '+(2+l*.8).toFixed(1)+'x';}},
   bloodMoney:{maxLevel:20,baseCost:100,costMult:1.45,desc:'Points earned per hit',icon:'\u{1F4B0}',
     effect:function(l){return 1+l*.2;},effectStr:function(l){return(1+l*.2).toFixed(1)+'x PP';}},
   autoPuncher:{maxLevel:15,baseCost:800,costMult:1.55,desc:'Auto punches per second',icon:'\u{1F916}',

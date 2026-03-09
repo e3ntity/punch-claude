@@ -68,10 +68,16 @@ G.buildPrestige=function(){
   var p=$('page-prestige'),cl=this.getClaudeLevel(),ncl=this.getNextClaudeLevel(),shards=this.getPrestigeShards();
   var koReq=this.getPrestigeKOReq();
   var stars='\u2B50'.repeat(Math.min(this.prestigeCount,10));
-  var h='<div class="claude-level-box"><div class="claude-rank">'+cl.title+' Claude</div><div class="rank-stars">'+(stars||'\u2014')+'</div><div class="claude-rank-sub">HP \u00D7'+(cl.healthM*(1+this.prestigeCount*.35)).toFixed(1)+' \u00B7 Dodge +'+(cl.dodgeB*100).toFixed(0)+'% \u00B7 '+(ncl?'Next: '+ncl.title+' (prestige '+ncl.minP+')':'MAX LEVEL')+'</div></div>';
+  var skinName=LEVEL_SKINS[this.getClaudeLevelIndex()].name;
+  var h='<div class="claude-level-box"><div class="claude-rank">'+cl.title+' Claude</div><div class="rank-stars">'+(stars||'\u2014')+'</div><div class="claude-rank-sub">HP \u00D7'+(cl.healthM*(1+this.prestigeCount*.35)).toFixed(1)+' \u00B7 Dodge +'+(cl.dodgeB*100).toFixed(0)+'% \u00B7 '+(ncl?'Next: '+ncl.title+' (prestige '+ncl.minP+')':'MAX LEVEL')+'</div><div class="claude-rank-sub" style="margin-top:4px;font-size:10px">\u{1F3A8} Skin: '+skinName+'</div></div>';
 
   // Prestige box
   h+='<div class="prestige-box"><div class="prestige-title">\u{1F48E} PRESTIGE \u{1F48E}</div><div class="prestige-info">Reset PP & upgrades. Claude levels up!<br>Requires '+koReq+' KOs this run ('+this.totalKOs+'/'+koReq+').</div><div class="prestige-gain">+'+shards+' Dignity Shards</div><button class="prestige-btn" '+(shards<=0?'disabled':'')+' onclick="G.prestige()">PRESTIGE NOW</button></div>';
+
+  // Ascension hint
+  if(this.prestigeCount<20&&this.ascensionCount===0){
+    h+='<div style="text-align:center;font-size:10px;color:#888;margin:8px 0;font-family:\'Orbitron\',sans-serif">\u2B50 Ascension unlocks at prestige 20 ('+this.prestigeCount+'/20)</div>';
+  }
 
   // Ascension (prestige >= 20)
   if(this.prestigeCount>=20||this.ascensionCount>0){
@@ -131,13 +137,6 @@ G.buildPrestige=function(){
     h+='<div class="unlock-card'+(owned?' owned':ok?' affordable':' locked')+'" data-buy-weapon="'+wk+'"><div class="unlock-icon">'+wd.emoji+'</div><div class="unlock-name">'+wk.toUpperCase()+'</div><div class="unlock-cost">'+(owned?'':wd.cost+' \u{1F48E}')+'</div><div class="unlock-status'+(owned?' equipped':'')+'">'+(owned?'\u2713 OWNED':'\u00D7'+wd.dmg+' DMG')+'</div></div>';
   }
 
-  // Skins
-  h+='</div><div class="section-title">\u{1F3A8} SKINS</div><div class="unlock-grid">';
-  for(var sk in this.skinDefs){
-    var sd=this.skinDefs[sk];
-    var owned=this.unlockedSkins.has(sk),active=this.currentSkin===sk,ok=this.ds>=sd.cost&&!owned;
-    h+='<div class="unlock-card'+(active?' active-item':owned?' owned':ok?' affordable':' locked')+'" data-buy-skin="'+sk+'"><div class="unlock-icon">'+sd.emoji+'</div><div class="unlock-name">'+sd.name+'</div><div class="unlock-cost">'+(owned?'':sd.cost+' \u{1F48E}')+'</div><div class="unlock-status'+(active?' equipped':'')+'">'+(active?'\u2713 EQUIPPED':owned?'EQUIP':'')+'</div></div>';
-  }
   h+='</div>';
   p.innerHTML=h;
 };
@@ -177,11 +176,11 @@ G.buildBadges=function(){
   // Badges section
   var earned=this.earnedBadges.size,total=Object.keys(this.badges).length;
   h+='<div class="section-title">\u{1F3C5} BADGES</div>';
-  h+='<div style="text-align:center;margin-bottom:10px;font-family:\'Orbitron\',sans-serif;font-size:11px;color:var(--gold)">'+earned+'/'+total+' BADGES \u00B7 '+this.getBadgeMult().toFixed(2)+'x BONUS</div><div class="badge-grid">';
+  h+='<div style="text-align:center;margin-bottom:10px;font-family:\'Orbitron\',sans-serif;font-size:11px;color:var(--gold)">'+earned+'/'+total+' BADGES \u00B7 '+this.getBadgeMult().toFixed(2)+'x BONUS DMG</div><div class="badge-grid">';
   for(var id in this.badges){
     var b=this.badges[id];
     var e=this.earnedBadges.has(id),pct=Math.min(b.prog(this)/b.tgt*100,100);
-    h+='<div class="badge-card '+(e?'earned':'unearned')+'"><div class="badge-icon">'+b.icon+'</div><div class="badge-name">'+b.name+'</div><div class="badge-desc">'+b.desc+'</div><div class="badge-bonus">'+(e?'\u2713 ':'')+'+'+((b.bonus-1)*100).toFixed(0)+'%</div>'+(!e?'<div class="badge-progress"><div class="badge-progress-fill" style="width:'+pct+'%"></div></div>':'')+'</div>';
+    h+='<div class="badge-card '+(e?'earned':'unearned')+'"><div class="badge-icon">'+b.icon+'</div><div class="badge-name">'+b.name+'</div><div class="badge-desc">'+b.desc+'</div><div class="badge-bonus">'+(e?'\u2713 ':'')+'+'+((b.bonus-1)*100).toFixed(0)+'% dmg</div>'+(!e?'<div class="badge-progress"><div class="badge-progress-fill" style="width:'+pct+'%"></div></div>':'')+'</div>';
   }
   h+='</div>';
   p.innerHTML=h;
@@ -218,7 +217,7 @@ G.updateStats=function(){
 
   h+='<div class="section-title" style="margin-top:16px">\u{1F522} MULTIPLIERS</div><div class="stats-grid">';
   h+='<div class="stat-box"><div class="stat-val">'+this.getPPMult().toFixed(2)+'x</div><div class="stat-label">PP MULT</div></div>';
-  h+='<div class="stat-box"><div class="stat-val">'+this.getBadgeMult().toFixed(2)+'x</div><div class="stat-label">BADGE MULT</div></div>';
+  h+='<div class="stat-box"><div class="stat-val">'+this.getBadgeMult().toFixed(2)+'x</div><div class="stat-label">BADGE DMG</div></div>';
   h+='<div class="stat-box"><div class="stat-val">'+this.getTalentEffect('heavyHands').toFixed(1)+'x</div><div class="stat-label">TALENT DMG</div></div>';
   h+='<div class="stat-box"><div class="stat-val">'+this.getCritChance()+'%</div><div class="stat-label">CRIT CHANCE</div></div>';
   h+='</div>';
