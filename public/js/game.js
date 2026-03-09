@@ -53,6 +53,7 @@ var G={
   _tauntTimeout:null,
   _speedsterTimeout:null,
   _overkillCarry:0,
+  _roundAdvancing:false,
   _prestigePaused:false,
 
   _initUpgrades:function(){
@@ -320,10 +321,10 @@ var G={
     this.pp+=reward;this.totalPPEarned+=reward;this.totalPPAllTime+=reward;
     showToast('Mini-Claude KO! +'+fmt(reward)+' PP');
     // Check if main + all minis are KO'd → advance round
-    if(this.isKO){
+    if(this.isKO&&!this._roundAdvancing){
       var allKO=true;
       for(var i=0;i<this.miniClaudes.length;i++){if(!this.miniClaudes[i].isKO){allKO=false;break;}}
-      if(allKO){setTimeout(function(){G.nextRound();},1500);}
+      if(allKO){this._roundAdvancing=true;setTimeout(function(){G.nextRound();},1500);}
     }
   },
   checkAllKO:function(){
@@ -597,15 +598,19 @@ var G={
     }
     this.updateHUD();this.checkBadges();
     // Check if all mini-Claudes are also KO'd before advancing
-    var allKO=true;
-    for(var i=0;i<this.miniClaudes.length;i++){if(!this.miniClaudes[i].isKO){allKO=false;break;}}
-    if(allKO){
-      setTimeout(function(){G.nextRound();},1500);
+    if(!this._roundAdvancing){
+      var allKO=true;
+      for(var i=0;i<this.miniClaudes.length;i++){if(!this.miniClaudes[i].isKO){allKO=false;break;}}
+      if(allKO){
+        this._roundAdvancing=true;
+        setTimeout(function(){G.nextRound();},1500);
+      }
     }
     // If minis still alive, don't advance — player must KO them too
   },
 
   nextRound:function(){
+    this._roundAdvancing=false;
     this.round++;this.setMaxHealth();this.health=this.maxHealth;
     // Soul Link: carry overkill
     if(this._overkillCarry>0){
@@ -662,7 +667,10 @@ var G={
     this.upgrades.autoPuncher.level=Math.min(retainedAuto,this.upgrades.autoPuncher.maxLevel);
     // Prestige Momentum: first 3 levels free
     if(this.ascensionUpgrades.has('prestigeMomentum')){
-      for(var k in this.upgrades)this.upgrades[k].level=Math.min(3,this.upgrades[k].maxLevel);
+      for(var k in this.upgrades){
+        if(this.upgrades[k].prestige1&&this.prestigeCount<2)continue;
+        this.upgrades[k].level=Math.min(3,this.upgrades[k].maxLevel);
+      }
     }
     this.isKO=false;this.isHit=false;this.isDodging=false;
     DOM.claude.classList.remove('ko-fall','ko-rise');
@@ -678,12 +686,10 @@ var G={
     showToast('PRESTIGE! +'+shards+' \u{1F48E} \u2014 Claude is now '+this.getClaudeLevel().title+'!');
     showSpeech("Oh no... I leveled up but at what cost...");
     this.roundStartTime=Date.now();
-    // Start taunts if unlocked
-    if(this.prestigeCount>=5)this.startTauntLoop();
     // Pause game during prestige screens
     this._prestigePaused=true;
     var self=this;
-    var unpause=function(){self._prestigePaused=false;};
+    var unpause=function(){self._prestigePaused=false;if(self.prestigeCount>=5)self.startTauntLoop();};
     var showMutationOrUnpause=function(){
       if(self.prestigeCount>=2){
         setTimeout(function(){self.showMutationPicker(unpause);},300);
@@ -912,16 +918,13 @@ var G={
     if(d.upgrades)for(var k in d.upgrades)if(this.upgrades[k])this.upgrades[k].level=Math.min(d.upgrades[k],this.upgrades[k].maxLevel);
     if(d.talents)for(var k in d.talents)if(this.talents[k])this.talents[k].level=d.talents[k];
     this.activeMutation=d.activeMutation||null;
-    if(this.activeMutation&&MUTATION_DEFS[this.activeMutation]){
-      this._mutMods={};MUTATION_DEFS[this.activeMutation].apply(this._mutMods);
-    }
-    // Handle dual mutations (stored as array or string)
-    if(d.activeMutation&&Array.isArray(d.activeMutation)){
-      this.activeMutation=d.activeMutation;
-      this._mutMods={};
-      for(var i=0;i<d.activeMutation.length;i++){
-        if(MUTATION_DEFS[d.activeMutation[i]])MUTATION_DEFS[d.activeMutation[i]].apply(this._mutMods);
+    this._mutMods={};
+    if(Array.isArray(this.activeMutation)){
+      for(var i=0;i<this.activeMutation.length;i++){
+        if(MUTATION_DEFS[this.activeMutation[i]])MUTATION_DEFS[this.activeMutation[i]].apply(this._mutMods);
       }
+    }else if(this.activeMutation&&MUTATION_DEFS[this.activeMutation]){
+      MUTATION_DEFS[this.activeMutation].apply(this._mutMods);
     }
     this.relicInventory=new Set(d.relicInventory||[]);
     this.equippedRelics=d.equippedRelics||[];

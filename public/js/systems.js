@@ -88,7 +88,7 @@ G._applyMutationSelection=function(keys){
 // === ZONE COMBO SYSTEM ===
 
 G.checkZoneCombos=function(){
-  if(this.prestigeCount<3)return;
+  if(this.prestigeCount<1)return;
   var hist=this.zoneHistory;
   for(var i=0;i<ZONE_COMBO_DEFS.length;i++){
     var combo=ZONE_COMBO_DEFS[i];
