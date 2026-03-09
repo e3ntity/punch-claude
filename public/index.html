@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punch Claude - IDLE EDITION</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="top-hud">
+  <div class="currency-bar">
+    <div class="currency"><span class="icon">👊</span><span class="val pp-val" id="ppDisplay">0</span></div>
+    <div class="currency"><span class="icon">💎</span><span class="val ds-val" id="dsDisplay">0</span></div>
+    <div class="currency dps-val" id="dpsDisplay" style="display:none">⚡ 0/s</div>
+  </div>
+  <div class="combo-display" id="combo"></div>
+</div>
+<div class="main-layout">
+  <div class="arena-panel">
+    <div class="bg-stars"></div>
+    <div class="auto-indicator" id="autoIndicator"><div class="auto-dot"></div> AUTO</div>
+    <div class="claude-container" id="claude">
+      <div class="speech-bubble" id="speech"></div>
+      <div class="dizzy-stars" id="dizzyStars"><span class="dizzy-star">⭐</span><span class="dizzy-star">⭐</span><span class="dizzy-star">⭐</span></div>
+      <div class="claude-body" id="claudeBody">
+        <div class="acc acc-hat" id="accHat"><div class="hat-cone"></div><div class="hat-brim"></div><div class="hat-star">⭐</div></div>
+        <div class="acc acc-crown" id="accCrown">👑</div>
+        <div class="acc acc-antenna" id="accAntenna"></div>
+        <div class="hair" id="hair"></div>
+        <div class="head" id="head">
+          <div class="eyebrow left" id="browL"></div><div class="eyebrow right" id="browR"></div>
+          <div class="eye left"><div class="pupil" id="pupilL"><div class="eye-shine"></div></div></div>
+          <div class="eye right"><div class="pupil" id="pupilR"><div class="eye-shine"></div></div></div>
+          <div class="tear left" id="tearL"></div><div class="tear right" id="tearR"></div>
+          <div class="mouth" id="mouth"></div>
+          <div class="sweat" id="sweat1" style="top:20%;right:-5%"></div>
+          <div class="sweat" id="sweat2" style="top:25%;left:-5%"></div>
+          <div class="nosebleed" id="nosebleed"></div>
+          <div class="black-eye left" id="blackEyeL"></div><div class="black-eye right" id="blackEyeR"></div>
+        </div>
+        <div class="torso"><div class="shirt-logo" id="shirtLogo">CLAUDE</div></div>
+        <div class="acc acc-tie" id="accTie"></div>
+        <div class="arm left" id="armL"></div><div class="arm right" id="armR"></div>
+        <div class="pants"></div>
+        <div class="hit-zone zone-face" data-zone="face"><span class="zone-label">FACE</span></div>
+        <div class="hit-zone zone-gut" data-zone="gut"><span class="zone-label">GUT</span></div>
+        <div class="hit-zone zone-nuts" data-zone="nuts"><span class="zone-label">NUTS</span></div>
+        <div class="hit-zone zone-left-leg" data-zone="leg"><span class="zone-label">LEG</span></div>
+        <div class="hit-zone zone-right-leg" data-zone="leg"><span class="zone-label">LEG</span></div>
+        <div class="leg left"><div class="shoe"></div></div><div class="leg right"><div class="shoe"></div></div>
+      </div>
+    </div>
+    <div class="weapon-bar" id="weaponBar"></div>
+    <div class="health-bar-wrap">
+      <div class="claude-title" id="claudeTitle">INTERN CLAUDE</div>
+      <div class="health-bar"><div class="health-fill" id="healthFill" style="width:100%"></div></div>
+      <div class="ko-counter" id="koCounter"></div>
+    </div>
+    <canvas id="bloodCanvas"></canvas>
+  </div>
+  <div class="side-panel">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="shop">SHOP</button>
+      <button class="tab-btn" data-tab="prestige">PRESTIGE</button>
+      <button class="tab-btn" data-tab="badges">BADGES</button>
+      <button class="tab-btn" data-tab="stats">STATS</button>
+    </div>
+    <div class="tab-content">
+      <div class="tab-page active" id="page-shop"></div>
+      <div class="tab-page" id="page-prestige"></div>
+      <div class="tab-page" id="page-badges"></div>
+      <div class="tab-page" id="page-stats"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/config.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
