@@ -20,6 +20,13 @@
   <div class="arena-panel">
     <div class="bg-stars"></div>
     <div class="auto-indicator" id="autoIndicator"><div class="auto-dot"></div> AUTO</div>
+    <div class="taunt-indicator" id="tauntIndicator"></div>
+    <div class="buff-tray" id="buffTray"></div>
+    <div class="zone-combo-hint" id="zoneComboHint" style="display:none"></div>
+    <div class="player-hp-wrap" id="playerHPWrap" style="display:none">
+      <div class="player-hp-label">YOUR HP</div>
+      <div class="player-hp-bar"><div class="player-hp-fill" id="playerHPFill" style="width:100%"></div></div>
+    </div>
     <div class="claude-container" id="claude">
       <div class="speech-bubble" id="speech"></div>
       <div class="dizzy-stars" id="dizzyStars"><span class="dizzy-star">⭐</span><span class="dizzy-star">⭐</span><span class="dizzy-star">⭐</span></div>
@@ -51,6 +58,7 @@
         <div class="leg left"><div class="shoe"></div></div><div class="leg right"><div class="shoe"></div></div>
       </div>
     </div>
+    <div class="mini-claude-container" id="miniClaudeContainer"></div>
     <div class="weapon-bar" id="weaponBar"></div>
     <div class="health-bar-wrap">
       <div class="claude-title" id="claudeTitle">INTERN CLAUDE</div>
@@ -63,13 +71,13 @@
     <div class="tab-bar">
       <button class="tab-btn active" data-tab="shop">SHOP</button>
       <button class="tab-btn" data-tab="prestige">PRESTIGE</button>
-      <button class="tab-btn" data-tab="badges">BADGES</button>
+      <button class="tab-btn" data-tab="collection">COLLECTION</button>
       <button class="tab-btn" data-tab="stats">STATS</button>
     </div>
     <div class="tab-content">
       <div class="tab-page active" id="page-shop"></div>
       <div class="tab-page" id="page-prestige"></div>
-      <div class="tab-page" id="page-badges"></div>
+      <div class="tab-page" id="page-collection"></div>
       <div class="tab-page" id="page-stats"></div>
     </div>
   </div>
@@ -78,6 +86,8 @@
 <script src="js/utils.js"></script>
 <script src="js/config.js"></script>
 <script src="js/game.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/ui-build.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
